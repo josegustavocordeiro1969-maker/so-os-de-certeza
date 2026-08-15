@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Futebol</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --paid: #065f46;
+      --paid-text: #34d399;
+      --unpaid: #7f1d1d;
+      --unpaid-text: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .info-banner {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      align-items: center;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .info-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-block;
+      min-width: 50px;
+    }
+
+    .info-value.highlight {
+      color: var(--primary);
+    }
+
+    body.is-admin .editable-field[contenteditable="true"] {
+      cursor: text;
+      border-bottom: 1px dashed var(--primary);
+      padding: 2px 4px;
+      border-radius: 4px;
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+
+    body.is-admin .editable-field[contenteditable="true"]:focus {
+      outline: 2px solid var(--primary);
+      background-color: #0f172a;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-container {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-logo {
+      height: 52px;
+      width: auto;
+      max-width: 120px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .auth-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--card-bg);
+      padding: 6px 14px;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .auth-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+    }
+
+    .auth-dot.admin {
+      background-color: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background-color: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      background-color: #273549;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .form-inline {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input, select {
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      border-radius: 6px;
+      border: none;
+      padding: 8px 14px;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .btn-outline:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .btn-copy {
+      background-color: #334155;
+      color: var(--text);
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+
+    .btn-copy:hover {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: #162032;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:hover {
+      background-color: #243147;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+      border: none;
+    }
+
+    .status-badge.clickable {
+      cursor: pointer;
+    }
+
+    .status-badge.pago {
+      background-color: var(--paid);
+      color: var(--paid-text);
+    }
+
+    .status-badge.pendente {
+      background-color: var(--unpaid);
+      color: var(--unpaid-text);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background-color: #162032;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .summary-card span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .summary-card strong {
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+
+    .summary-card strong.negative {
+      color: var(--danger);
+    }
+
+    .admin-only {
+      display: none !important;
+    }
+
+    body.is-admin .admin-only {
+      display: flex !important;
+    }
+
+    body.is-admin table .admin-only,
+    body.is-admin td.admin-only,
+    body.is-admin th.admin-only {
+      display: table-cell !important;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .modal {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal h2 {
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+      color: var(--primary);
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- BANNER SUPERIOR EDITÁVEL -->
+  <section class="info-banner">
+    <div class="info-item">
+      <span class="info-label">Data</span>
+      <span class="info-value editable-field" id="view-info-data" onblur="saveBannerField('data', this.innerText)">15/08</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Horário</span>
+      <span class="info-value editable-field" id="view-info-horario" onblur="saveBannerField('horario', this.innerText)">10:00</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Local</span>
+      <span class="info-value editable-field" id="view-info-local" onblur="saveBannerField('local', this.innerText)">Campo Principal</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Valor Mensal</span>
+      <div>
+        R$ <span class="info-value editable-field" id="view-info-mensal" onblur="saveBannerField('valorMensal', this.innerText)">71,00</span>
+      </div>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Valor Avulso</span>
+      <div>
+        R$ <span class="info-value editable-field" id="view-info-valor" onblur="saveBannerField('valorAvulso', this.innerText)">20,00</span>
+      </div>
+    </div>
+    <div class="info-item" style="grid-column: span 1;">
+      <span class="info-label">Chave PIX</span>
+      <div style="display: flex; align-items: center;">
+        <span class="info-value highlight editable-field" id="view-info-pix" onblur="saveBannerField('pix', this.innerText)">cordeirojosegustavo13@gmail.com</span>
+        <button class="btn-copy" onclick="copyPix()" title="Copiar PIX">Copiar</button>
+      </div>
+    </div>
+  </section>
+
+  <header>
+    <div class="brand-container">
+      <img src="imagem/logo.GIF" alt="Logo Gestão de Futebol" class="header-logo" onerror="this.style.display='none'">
+      <div>
+        <h1>Gestão de Futebol</h1>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 2px;">Sistema com confirmação de pagamento e opção de voltar caso clicado por acidente</p>
+      </div>
+    </div>
+    <div class="auth-bar">
+      <div class="auth-badge">
+        <span class="auth-dot" id="auth-dot"></span>
+        <span id="auth-status-text">Modo Visualização</span>
+      </div>
+      <button class="btn-primary" id="btn-login-modal" onclick="openLoginModal()">Login Admin</button>
+      <button class="btn-outline" id="btn-register-modal" onclick="openRegisterModal()">Criar Conta Admin</button>
+      <button class="btn-outline admin-only" id="btn-logout" onclick="logoutAdmin()">Sair</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('mensal', event)">Mensalistas (Set - Dez)</button>
+    <button class="tab-btn" onclick="switchTab('goleiros', event)">Goleiros (Sábados)</button>
+    <button class="tab-btn" onclick="switchTab('avulsos', event)">Jogadores Avulsos</button>
+    <button class="tab-btn" onclick="switchTab('financeiro', event)">Saídas & Caixa Total</button>
+    <button class="tab-btn" onclick="switchTab('membros', event)">Gerenciar Elenco</button>
+    <button class="tab-btn admin-only" onclick="switchTab('admins', event)">Administradores</button>
+  </div>
+
+  <!-- TAB 1: MENSALISTAS -->
+  <div id="tab-mensal" class="tab-content active">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Grade de Pagamentos e Presenças por Sábado</div>
+        <div class="form-inline">
+          <label style="align-self: center; font-size: 0.9rem; color: var(--text-muted);">Mês:</label>
+          <select id="select-mes" onchange="renderMonthlyView()">
+            <option value="setembro">Setembro</option>
+            <option value="outubro">Outubro</option>
+            <option value="novembro">Novembro</option>
+            <option value="dezembro">Dezembro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span>Total de Mensalistas</span>
+          <strong id="stat-total-membros">0</strong>
+        </div>
+        <div class="summary-card">
+          <span>Mensalidades Pagas no Mês</span>
+          <strong id="stat-total-mensalidades-pagas">0</strong>
+        </div>
+        <div class="summary-card">
+          <span>Total Arrecadado no Mês</span>
+          <strong id="stat-total-arrecadado">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table id="table-mensal">
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: GOLEIROS POR SÁBADO -->
+  <div id="tab-goleiros" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Pagamento de Goleiros por Sábado (Set - Dez)</div>
+        <div class="form-inline">
+          <label style="align-self: center; font-size: 0.9rem; color: var(--text-muted);">Mês:</label>
+          <select id="select-mes-goleiro" onchange="renderGoleirosView()">
+            <option value="setembro">Setembro</option>
+            <option value="outubro">Outubro</option>
+            <option value="novembro">Novembro</option>
+            <option value="dezembro">Dezembro</option>
+          </select>
+          <div class="form-inline admin-only" style="margin-left: 10px;">
+            <input type="text" id="novo-goleiro-nome" placeholder="Nome do Goleiro">
+            <input type="number" id="novo-goleiro-diaria" placeholder="Diária (R$)" style="width: 110px;" value="50">
+            <button class="btn-primary" onclick="addGoleiro()">Adicionar Goleiro</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span>Total de Goleiros</span>
+          <strong id="stat-total-goleiros">0</strong>
+        </div>
+        <div class="summary-card">
+          <span>Total Pago no Mês Selecionado</span>
+          <strong id="stat-goleiros-mes-pago" class="negative">R$ 0,00</strong>
+        </div>
+        <div class="summary-card">
+          <span>Total Pendente no Mês</span>
+          <strong id="stat-goleiros-mes-pendente" style="color: var(--warning, #f59e0b);">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table id="table-goleiros">
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: AVULSOS -->
+  <div id="tab-avulsos" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Registro de Jogadores Avulsos</div>
+        <div class="form-inline admin-only">
+          <input type="text" id="avulso-nome" placeholder="Nome do Jogador">
+          <input type="date" id="avulso-data" value="2026-08-15">
+          <input type="number" id="avulso-valor" placeholder="Valor (R$)" style="width: 100px;" value="20">
+          <select id="avulso-status">
+            <option value="pago">Pago</option>
+            <option value="pendente">Pendente</option>
+          </select>
+          <button class="btn-primary" onclick="addAvulso()">Adicionar</button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Data</th>
+              <th>Valor</th>
+              <th>Status</th>
+              <th class="admin-only">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-avulsos">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SAÍDAS & CAIXA TOTAL -->
+  <div id="tab-financeiro" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Fluxo de Caixa Geral e Despesas Extras</div>
+        <div class="form-inline admin-only">
+          <input type="text" id="saida-desc" placeholder="Descrição (Ex: Aluguel Campo, Bola, Coletes)">
+          <input type="date" id="saida-data" value="2026-08-15">
+          <input type="number" id="saida-valor" placeholder="Valor Saída (R$)" style="width: 130px;">
+          <button class="btn-danger" onclick="addSaida()">Registrar Saída</button>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span>Total Entradas (+ Mensais e Avulsos)</span>
+          <strong id="fin-total-entradas" style="color: var(--primary);">R$ 0,00</strong>
+        </div>
+        <div class="summary-card">
+          <span>Total Saídas (- Goleiros e Despesas)</span>
+          <strong id="fin-total-saidas" class="negative">R$ 0,00</strong>
+        </div>
+        <div class="summary-card">
+          <span>Saldo Líquido em Caixa</span>
+          <strong id="fin-saldo-total">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="card-title" style="font-size: 1rem; margin-bottom: 10px; margin-top: 10px;">Outras Despesas e Custos Fixos</div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Descrição do Custo</th>
+              <th>Data</th>
+              <th>Valor Pago</th>
+              <th class="admin-only">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-saidas">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: MEMBROS FIXOS -->
+  <div id="tab-membros" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Elenco Mensalista</div>
+        <div class="form-inline admin-only">
+          <input type="text" id="novo-membro-nome" placeholder="Nome do novo membro">
+          <button class="btn-primary" onclick="addMembro()">Adicionar Membro</button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 60px;">Nº</th>
+              <th>Nome</th>
+              <th class="admin-only" style="width: 100px;">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-membros">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: ADMINS -->
+  <div id="tab-admins" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Administradores Cadastrados</div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Usuário</th>
+              <th style="width: 100px;">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-admins">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE CONFIRMAÇÃO DE PAGAMENTO COM BOTÃO VOLTAR -->
+<div class="modal-overlay" id="modal-confirmacao">
+  <div class="modal">
+    <h2 id="confirm-title">Confirmar Pagamento</h2>
+    <p id="confirm-msg" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px;"></p>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeConfirmModal()">Voltar (Cancelar)</button>
+      <button class="btn-primary" id="confirm-btn-action" onclick="executePendingPaymentAction()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE LOGIN -->
+<div class="modal-overlay" id="modal-login">
+  <div class="modal">
+    <h2>Acesso Administrativo</h2>
+    <div class="modal-form">
+      <input type="text" id="login-user" placeholder="Usuário">
+      <input type="password" id="login-pass" placeholder="Senha">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeLoginModal()">Voltar</button>
+      <button class="btn-primary" onclick="handleLogin()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE AUTOCADASTRO DE ADMIN -->
+<div class="modal-overlay" id="modal-register">
+  <div class="modal">
+    <h2>Cadastrar Novo Administrador</h2>
+    <div class="modal-form">
+      <input type="text" id="reg-user" placeholder="Nome de Usuário">
+      <input type="password" id="reg-pass" placeholder="Senha">
+      <input type="password" id="reg-pass-confirm" placeholder="Confirmar Senha">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeRegisterModal()">Voltar</button>
+      <button class="btn-primary" onclick="handleRegister()">Cadastrar e Entrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "GESTAO_FUTEBOL_DB_V10";
+
+  const INITIAL_MEMBROS = [
+    "Gustavo", "Jackson", "Diego", "Wellington", "Lzu",
+    "Rafa", "Fabio", "Lucas", "Darllan", "Pedro",
+    "Ari", "Marlon", "Vinicius"
+  ];
+
+  const INITIAL_GOLEIROS = [
+    { id: "g_1", nome: "Goleiro 1", valorDiaria: 50 },
+    { id: "g_2", nome: "Goleiro 2", valorDiaria: 50 }
+  ];
+
+  const SABBADOS_CONFIG = {
+    setembro: ["05/09", "12/09", "19/09", "26/09"],
+    outubro: ["03/10", "10/10", "17/10", "24/10", "31/10"],
+    novembro: ["07/11", "14/11", "21/11", "28/11"],
+    dezembro: ["05/12", "12/12", "19/12", "26/12"]
+  };
+
+  let currentUser = null;
+  let pendingPaymentCallback = null;
+
+  let db = {
+    config: {
+      data: "15/08",
+      horario: "10:00",
+      local: "Campo Principal",
+      valorMensal: "71,00",
+      valorAvulso: "20,00",
+      pix: "cordeirojosegustavo13@gmail.com"
+    },
+    admins: [],
+    membros: [],
+    mensalidades: {},
+    presencasMembros: {},
+    goleiros: [],
+    pagamentosGoleiros: {},
+    avulsos: [],
+    saidas: []
+  };
+
+  function initDatabase() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      db = JSON.parse(saved);
+      if (!db.config) {
+        db.config = {
+          data: "15/08",
+          horario: "10:00",
+          local: "Campo Principal",
+          valorMensal: "71,00",
+          valorAvulso: "20,00",
+          pix: "cordeirojosegustavo13@gmail.com"
+        };
+      }
+      if (!db.config.valorMensal) db.config.valorMensal = "71,00";
+      if (!db.mensalidades) db.mensalidades = {};
+      if (!db.presencasMembros) db.presencasMembros = {};
+      if (!db.goleiros || db.goleiros.length === 0) db.goleiros = INITIAL_GOLEIROS;
+      if (!db.pagamentosGoleiros) db.pagamentosGoleiros = {};
+      if (!db.saidas) db.saidas = [];
+      if (!db.admins.some(a => a.user.toLowerCase() === "gustavo")) {
+        db.admins.push({ user: "Gustavo", pass: "270977" });
+        saveDatabase();
+      }
+    } else {
+      db.admins = [
+        { user: "Gustavo", pass: "270977" }
+      ];
+      db.membros = INITIAL_MEMBROS.map((nome, index) => ({
+        id: "m_" + (index + 1),
+        nome: nome
+      }));
+      db.goleiros = INITIAL_GOLEIROS;
+      db.mensalidades = {};
+      db.presencasMembros = {};
+      db.pagamentosGoleiros = {};
+      db.avulsos = [];
+      db.saidas = [];
+      saveDatabase();
+    }
+  }
+
+  function saveDatabase() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  }
+
+  function isAdmin() {
+    return currentUser !== null;
+  }
+
+  function openConfirmModal(title, message, callback) {
+    document.getElementById('confirm-title').innerText = title;
+    document.getElementById('confirm-msg').innerText = message;
+    pendingPaymentCallback = callback;
+    document.getElementById('modal-confirmacao').style.display = 'flex';
+  }
+
+  function closeConfirmModal() {
+    document.getElementById('modal-confirmacao').style.display = 'none';
+    pendingPaymentCallback = null;
+  }
+
+  function executePendingPaymentAction() {
+    if (typeof pendingPaymentCallback === "function") {
+      pendingPaymentCallback();
+    }
+    closeConfirmModal();
+  }
+
+  function updateBannerInfo() {
+    const isAdm = isAdmin();
+
+    const elData = document.getElementById('view-info-data');
+    const elHorario = document.getElementById('view-info-horario');
+    const elLocal = document.getElementById('view-info-local');
+    const elMensal = document.getElementById('view-info-mensal');
+    const elValor = document.getElementById('view-info-valor');
+    const elPix = document.getElementById('view-info-pix');
+
+    elData.innerText = db.config.data;
+    elHorario.innerText = db.config.horario;
+    elLocal.innerText = db.config.local;
+    elMensal.innerText = db.config.valorMensal;
+    elValor.innerText = db.config.valorAvulso;
+    elPix.innerText = db.config.pix;
+
+    elData.contentEditable = isAdm;
+    elHorario.contentEditable = isAdm;
+    elLocal.contentEditable = isAdm;
+    elMensal.contentEditable = isAdm;
+    elValor.contentEditable = isAdm;
+    elPix.contentEditable = isAdm;
+  }
+
+  function saveBannerField(field, value) {
+    if (!isAdmin()) return;
+    const cleanValue = value.trim();
+    if (cleanValue) {
+      db.config[field] = cleanValue;
+      saveDatabase();
+      renderMonthlyView();
+      renderFinanceiro();
+    }
+  }
+
+  function copyPix() {
+    navigator.clipboard.writeText(db.config.pix);
+    alert(`Chave PIX (${db.config.pix}) copiada com sucesso!`);
+  }
+
+  function updateAuthUI() {
+    const dot = document.getElementById('auth-dot');
+    const text = document.getElementById('auth-status-text');
+    const btnLogin = document.getElementById('btn-login-modal');
+    const btnRegister = document.getElementById('btn-register-modal');
+
+    if (isAdmin()) {
+      document.body.classList.add('is-admin');
+      dot.classList.add('admin');
+      text.innerText = `Admin: ${currentUser}`;
+      btnLogin.style.display = 'none';
+      btnRegister.style.display = 'none';
+    } else {
+      document.body.classList.remove('is-admin');
+      dot.classList.remove('admin');
+      text.innerText = 'Modo Visualização';
+      btnLogin.style.display = 'inline-block';
+      btnRegister.style.display = 'inline-block';
+    }
+    updateBannerInfo();
+  }
+
+  function openLoginModal() {
+    document.getElementById('modal-login').style.display = 'flex';
+  }
+
+  function closeLoginModal() {
+    document.getElementById('modal-login').style.display = 'none';
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+  }
+
+  function handleLogin() {
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value.trim();
+
+    const found = db.admins.find(a => a.user.toLowerCase() === u.toLowerCase() && a.pass === p);
+    if (found) {
+      currentUser = found.user;
+      closeLoginModal();
+      updateAuthUI();
+      renderAll();
+    } else {
+      alert("Usuário ou senha incorretos.");
+    }
+  }
+
+  function openRegisterModal() {
+    document.getElementById('modal-register').style.display = 'flex';
+  }
+
+  function closeRegisterModal() {
+    document.getElementById('modal-register').style.display = 'none';
+    document.getElementById('reg-user').value = '';
+    document.getElementById('reg-pass').value = '';
+    document.getElementById('reg-pass-confirm').value = '';
+  }
+
+  function handleRegister() {
+    const u = document.getElementById('reg-user').value.trim();
+    const p = document.getElementById('reg-pass').value.trim();
+    const pc = document.getElementById('reg-pass-confirm').value.trim();
+
+    if (!u || !p) {
+      alert("Preencha todos os campos.");
+      return;
+    }
+
+    if (p !== pc) {
+      alert("As senhas não conferem.");
+      return;
+    }
+
+    if (db.admins.some(a => a.user.toLowerCase() === u.toLowerCase())) {
+      alert("Este nome de usuário já está em uso.");
+      return;
+    }
+
+    db.admins.push({ user: u, pass: p });
+    saveDatabase();
+    currentUser = u;
+    closeRegisterModal();
+    updateAuthUI();
+    renderAll();
+    alert(`Administrador "${u}" cadastrado e logado com sucesso!`);
+  }
+
+  function logoutAdmin() {
+    currentUser = null;
+    updateAuthUI();
+    switchTab('mensal');
+    renderAll();
+  }
+
+  function removeAdmin(user) {
+    if (!isAdmin()) return;
+    if (db.admins.length <= 1) {
+      alert("Não é possível remover o único administrador.");
+      return;
+    }
+    if (confirm(`Remover o administrador ${user}?`)) {
+      db.admins = db.admins.filter(a => a.user !== user);
+      if (currentUser === user) {
+        logoutAdmin();
+      } else {
+        saveDatabase();
+        renderAdmins();
+      }
+    }
+  }
+
+  function renderAdmins() {
+    const tbody = document.getElementById('tbody-admins');
+    tbody.innerHTML = db.admins.map(a => `
+      <tr>
+        <td><strong>${a.user}</strong></td>
+        <td>
+          <button class="btn-danger" onclick="removeAdmin('${a.user}')">Excluir</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function switchTab(tabId, eventObj) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+    if (eventObj) {
+      eventObj.target.classList.add('active');
+    }
+    document.getElementById(`tab-${tabId}`).classList.add('active');
+    renderAll();
+  }
+
+  function getMensalidadeStatus(membroId, mes) {
+    if (db.mensalidades[membroId] && db.mensalidades[membroId][mes]) {
+      return db.mensalidades[membroId][mes];
+    }
+    return "pendente";
+  }
+
+  function toggleMensalidadeStatus(membroId, mes) {
+    if (!isAdmin()) return;
+    if (!db.mensalidades[membroId]) db.mensalidades[membroId] = {};
+
+    const current = getMensalidadeStatus(membroId, mes);
+    const novoStatus = (current === "pago") ? "pendente" : "pago";
+    const membro = db.membros.find(m => m.id === membroId);
+    const nomeMembro = membro ? membro.nome : "Membro";
+
+    openConfirmModal(
+      "Confirmação de Pagamento Mensal",
+      `Deseja alterar o status da mensalidade de ${nomeMembro} referente ao mês de ${mes.toUpperCase()} para "${novoStatus.toUpperCase()}"?`,
+      () => {
+        db.mensalidades[membroId][mes] = novoStatus;
+        saveDatabase();
+        renderMonthlyView();
+        renderFinanceiro();
+      }
+    );
+  }
+
+  function getPresenca(membroId, mes, sabado) {
+    if (db.presencasMembros[membroId] && db.presencasMembros[membroId][mes] && db.presencasMembros[membroId][mes][sabado] !== undefined) {
+      return db.presencasMembros[membroId][mes][sabado];
+    }
+    return false;
+  }
+
+  function togglePresenca(membroId, mes, sabado) {
+    if (!isAdmin()) return;
+    if (!db.presencasMembros[membroId]) db.presencasMembros[membroId] = {};
+    if (!db.presencasMembros[membroId][mes]) db.presencasMembros[membroId][mes] = {};
+
+    const current = getPresenca(membroId, mes, sabado);
+    db.presencasMembros[membroId][mes][sabado] = !current;
+
+    saveDatabase();
+    renderMonthlyView();
+  }
+
+  function renderMonthlyView() {
+    const mes = document.getElementById('select-mes').value;
+    const sabados = SABBADOS_CONFIG[mes];
+    const table = document.getElementById('table-mensal');
+
+    let totalPagosCount = 0;
+    const valorMensalNum = parseFloat(db.config.valorMensal.replace(',', '.')) || 71;
+
+    let html = `<thead><tr><th>Nº</th><th>Membro</th><th style="text-align:center;">Mensalidade (R$ ${db.config.valorMensal})</th>`;
+    sabados.forEach(sab => {
+      html += `<th style="text-align:center;">Sáb ${sab}</th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    db.membros.forEach((m, idx) => {
+      const stMensal = getMensalidadeStatus(m.id, mes);
+      if (stMensal === "pago") totalPagosCount++;
+
+      const clickableClass = isAdmin() ? "clickable" : "";
+
+      html += `<tr>
+        <td style="color: var(--text-muted);">${idx + 1}</td>
+        <td><strong>${m.nome}</strong></td>
+        <td style="text-align:center;">
+          <button class="status-badge ${stMensal} ${clickableClass}" ${isAdmin() ? `onclick="toggleMensalidadeStatus('${m.id}', '${mes}')"` : ''}>
+            ${stMensal.toUpperCase()}
+          </button>
+        </td>`;
+
+      sabados.forEach(sab => {
+        const presente = getPresenca(m.id, mes, sab);
+        const presencaClass = presente ? "pago" : "pendente";
+        const presencaText = presente ? "PRESENTE" : "AUSENTE";
+
+        html += `<td style="text-align:center;">
+          <button class="status-badge ${presencaClass} ${clickableClass}" ${isAdmin() ? `onclick="togglePresenca('${m.id}', '${mes}', '${sab}')"` : ''}>
+            ${presencaText}
+          </button>
+        </td>`;
+      });
+
+      html += `</tr>`;
+    });
+
+    html += `</tbody>`;
+    table.innerHTML = html;
+
+    document.getElementById('stat-total-membros').innerText = db.membros.length;
+    document.getElementById('stat-total-mensalidades-pagas').innerText = `${totalPagosCount} / ${db.membros.length}`;
+    document.getElementById('stat-total-arrecadado').innerText = `R$ ${(totalPagosCount * valorMensalNum).toFixed(2).replace('.', ',')}`;
+  }
+
+  function getGoleiroStatus(goleiroId, mes, sabado) {
+    if (db.pagamentosGoleiros[goleiroId] && db.pagamentosGoleiros[goleiroId][mes] && db.pagamentosGoleiros[goleiroId][mes][sabado]) {
+      return db.pagamentosGoleiros[goleiroId][mes][sabado];
+    }
+    return "pendente";
+  }
+
+  function toggleGoleiroStatus(goleiroId, mes, sabado) {
+    if (!isAdmin()) return;
+
+    if (!db.pagamentosGoleiros[goleiroId]) db.pagamentosGoleiros[goleiroId] = {};
+    if (!db.pagamentosGoleiros[goleiroId][mes]) db.pagamentosGoleiros[goleiroId][mes] = {};
+
+    const current = getGoleiroStatus(goleiroId, mes, sabado);
+    const novoStatus = (current === "pago") ? "pendente" : "pago";
+    const goleiro = db.goleiros.find(g => g.id === goleiroId);
+    const nomeGoleiro = goleiro ? goleiro.nome : "Goleiro";
+
+    openConfirmModal(
+      "Confirmação de Pagamento de Goleiro",
+      `Deseja alterar a diária do ${nomeGoleiro} no dia (${sabado}) para "${novoStatus.toUpperCase()}"?`,
+      () => {
+        db.pagamentosGoleiros[goleiroId][mes][sabado] = novoStatus;
+        saveDatabase();
+        renderGoleirosView();
+        renderFinanceiro();
+      }
+    );
+  }
+
+  function renderGoleirosView() {
+    const mes = document.getElementById('select-mes-goleiro').value;
+    const sabados = SABBADOS_CONFIG[mes];
+    const table = document.getElementById('table-goleiros');
+
+    let totalPagoMes = 0;
+    let totalPendenteMes = 0;
+
+    let html = `<thead><tr><th>Nº</th><th>Goleiro</th><th>Valor Diária</th>`;
+    sabados.forEach(sab => {
+      html += `<th style="text-align:center;">Sáb ${sab}</th>`;
+    });
+    html += `<th class="admin-only" style="width: 80px;">Ações</th></tr></thead><tbody>`;
+
+    db.goleiros.forEach((g, idx) => {
+      const diariaVal = parseFloat(String(g.valorDiaria).replace(',', '.')) || 50;
+
+      html += `<tr>
+        <td style="color: var(--text-muted);">${idx + 1}</td>
+        <td>
+          <span class="editable-field" contenteditable="${isAdmin()}" onblur="updateGoleiroField('${g.id}', 'nome', this.innerText)">${g.nome}</span>
+        </td>
+        <td>
+          R$ <span class="editable-field" contenteditable="${isAdmin()}" onblur="updateGoleiroField('${g.id}', 'valorDiaria', this.innerText)">${diariaVal.toFixed(2).replace('.', ',')}</span>
+        </td>`;
+
+      sabados.forEach(sab => {
+        const st = getGoleiroStatus(g.id, mes, sab);
+        if (st === "pago") {
+          totalPagoMes += diariaVal;
+        } else {
+          totalPendenteMes += diariaVal;
+        }
+
+        const clickableClass = isAdmin() ? "clickable" : "";
+        html += `<td style="text-align:center;">
+          <button class="status-badge ${st} ${clickableClass}" ${isAdmin() ? `onclick="toggleGoleiroStatus('${g.id}', '${mes}', '${sab}')"` : ''}>
+            ${st.toUpperCase()}
+          </button>
+        </td>`;
+      });
+
+      html += `<td class="admin-only">
+        <button class="btn-danger" onclick="removeGoleiro('${g.id}')">Excluir</button>
+      </td>`;
+
+      html += `</tr>`;
+    });
+
+    html += `</tbody>`;
+    table.innerHTML = html;
+
+    document.getElementById('stat-total-goleiros').innerText = db.goleiros.length;
+    document.getElementById('stat-goleiros-mes-pago').innerText = `R$ ${totalPagoMes.toFixed(2).replace('.', ',')}`;
+    document.getElementById('stat-goleiros-mes-pendente').innerText = `R$ ${totalPendenteMes.toFixed(2).replace('.', ',')}`;
+  }
+
+  function addGoleiro() {
+    if (!isAdmin()) return;
+    const nomeInput = document.getElementById('novo-goleiro-nome');
+    const diariaInput = document.getElementById('novo-goleiro-diaria');
+
+    const nome = nomeInput.value.trim();
+    if (!nome) return;
+
+    db.goleiros.push({
+      id: "g_" + Date.now(),
+      nome: nome,
+      valorDiaria: parseFloat(diariaInput.value) || 50
+    });
+
+    nomeInput.value = "";
+    saveDatabase();
+    renderGoleirosView();
+    renderFinanceiro();
+  }
+
+  function updateGoleiroField(id, field, value) {
+    if (!isAdmin()) return;
+    const clean = value.trim();
+    if (!clean) return;
+    const item = db.goleiros.find(g => g.id === id);
+    if (item) {
+      if (field === 'valorDiaria') {
+        item[field] = parseFloat(clean.replace(',', '.')) || 50;
+      } else {
+        item[field] = clean;
+      }
+      saveDatabase();
+      renderGoleirosView();
+      renderFinanceiro();
+    }
+  }
+
+  function removeGoleiro(id) {
+    if (!isAdmin()) return;
+    if (confirm("Remover este goleiro?")) {
+      db.goleiros = db.goleiros.filter(g => g.id !== id);
+      delete db.pagamentosGoleiros[id];
+      saveDatabase();
+      renderGoleirosView();
+      renderFinanceiro();
+    }
+  }
+
+  function renderFinanceiro() {
+    const tbody = document.getElementById('tbody-saidas');
+    let totalOutrasSaidas = 0;
+
+    tbody.innerHTML = db.saidas.map(s => {
+      const v = parseFloat(String(s.valor).replace(',', '.')) || 0;
+      totalOutrasSaidas += v;
+      return `
+        <tr>
+          <td>
+            <span class="editable-field" contenteditable="${isAdmin()}" onblur="updateSaidaField('${s.id}', 'desc', this.innerText)">${s.desc}</span>
+          </td>
+          <td>${s.data || '-'}</td>
+          <td>
+            R$ <span class="editable-field" contenteditable="${isAdmin()}" onblur="updateSaidaField('${s.id}', 'valor', this.innerText)">${v.toFixed(2).replace('.', ',')}</span>
+          </td>
+          <td class="admin-only">
+            <button class="btn-danger" onclick="removeSaida('${s.id}')">Excluir</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    let totalEntradasMensalistas = 0;
+    const valorMensalNum = parseFloat(db.config.valorMensal.replace(',', '.')) || 71;
+
+    Object.keys(db.mensalidades).forEach(mId => {
+      Object.keys(db.mensalidades[mId]).forEach(mes => {
+        if (db.mensalidades[mId][mes] === "pago") {
+          totalEntradasMensalistas += valorMensalNum;
+        }
+      });
+    });
+
+    let totalEntradasAvulsos = 0;
+    db.avulsos.forEach(a => {
+      if (a.status === "pago") {
+        totalEntradasAvulsos += parseFloat(String(a.valor).replace(',', '.')) || 0;
+      }
+    });
+
+    const totalEntradas = totalEntradasMensalistas + totalEntradasAvulsos;
+
+    let totalGoleirosPagosGeral = 0;
+    db.goleiros.forEach(g => {
+      const diariaVal = parseFloat(String(g.valorDiaria).replace(',', '.')) || 50;
+      if (db.pagamentosGoleiros[g.id]) {
+        Object.keys(db.pagamentosGoleiros[g.id]).forEach(mes => {
+          Object.keys(db.pagamentosGoleiros[g.id][mes]).forEach(sab => {
+            if (db.pagamentosGoleiros[g.id][mes][sab] === "pago") {
+              totalGoleirosPagosGeral += diariaVal;
+            }
+          });
+        });
+      }
+    });
+
+    const totalSaidas = totalGoleirosPagosGeral + totalOutrasSaidas;
+    const saldoFinal = totalEntradas - totalSaidas;
+
+    document.getElementById('fin-total-entradas').innerText = `R$ ${totalEntradas.toFixed(2).replace('.', ',')}`;
+    document.getElementById('fin-total-saidas').innerText = `R$ ${totalSaidas.toFixed(2).replace('.', ',')}`;
+    
+    const elSaldo = document.getElementById('fin-saldo-total');
+    elSaldo.innerText = `R$ ${saldoFinal.toFixed(2).replace('.', ',')}`;
+    if (saldoFinal >= 0) {
+      elSaldo.style.color = "var(--primary)";
+      elSaldo.classList.remove('negative');
+    } else {
+      elSaldo.style.color = "var(--danger)";
+      elSaldo.classList.add('negative');
+    }
+  }
+
+  function addSaida() {
+    if (!isAdmin()) return;
+    const descInput = document.getElementById('saida-desc');
+    const dataInput = document.getElementById('saida-data');
+    const valorInput = document.getElementById('saida-valor');
+
+    if (!descInput.value.trim() || !valorInput.value) return;
+
+    db.saidas.push({
+      id: "s_" + Date.now(),
+      desc: descInput.value.trim(),
+      data: dataInput.value,
+      valor: valorInput.value
+    });
+
+    descInput.value = "";
+    valorInput.value = "";
+    saveDatabase();
+    renderFinanceiro();
+  }
+
+  function updateSaidaField(id, field, value) {
+    if (!isAdmin()) return;
+    const item = db.saidas.find(s => s.id === id);
+    if (item) {
+      item[field] = value.trim();
+      saveDatabase();
+      renderFinanceiro();
+    }
+  }
+
+  function removeSaida(id) {
+    if (!isAdmin()) return;
+    db.saidas = db.saidas.filter(s => s.id !== id);
+    saveDatabase();
+    renderFinanceiro();
+  }
+
+  function renderAvulsos() {
+    const tbody = document.getElementById('tbody-avulsos');
+    tbody.innerHTML = db.avulsos.map(a => `
+      <tr>
+        <td>
+          <span class="editable-field" contenteditable="${isAdmin()}" onblur="updateAvulsoField('${a.id}', 'nome', this.innerText)">${a.nome}</span>
+        </td>
+        <td>${a.data || '-'}</td>
+        <td>
+          R$ <span class="editable-field" contenteditable="${isAdmin()}" onblur="updateAvulsoField('${a.id}', 'valor', this.innerText)">${a.valor}</span>
+        </td>
+        <td>
+          <button class="status-badge ${a.status} ${isAdmin() ? 'clickable' : ''}" ${isAdmin() ? `onclick="toggleAvulsoStatus('${a.id}')"` : ''}>
+            ${a.status.toUpperCase()}
+          </button>
+        </td>
+        <td class="admin-only">
+          <button class="btn-danger" onclick="removeAvulso('${a.id}')">Excluir</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function addAvulso() {
+    if (!isAdmin()) return;
+    const nomeInput = document.getElementById('avulso-nome');
+    const dataInput = document.getElementById('avulso-data');
+    const valorInput = document.getElementById('avulso-valor');
+    const statusSelect = document.getElementById('avulso-status');
+
+    if (!nomeInput.value.trim()) return;
+
+    db.avulsos.push({
+      id: "a_" + Date.now(),
+      nome: nomeInput.value.trim(),
+      data: dataInput.value,
+      valor: valorInput.value || db.config.valorAvulso,
+      status: statusSelect.value
+    });
+
+    nomeInput.value = "";
+    saveDatabase();
+    renderAvulsos();
+    renderFinanceiro();
+  }
+
+  function toggleAvulsoStatus(id) {
+    if (!isAdmin()) return;
+    const item = db.avulsos.find(a => a.id === id);
+    if (!item) return;
+
+    const novoStatus = item.status === "pago" ? "pendente" : "pago";
+
+    openConfirmModal(
+      "Confirmação de Pagamento Avulso",
+      `Deseja alterar o pagamento de ${item.nome} (R$ ${item.valor}) para "${novoStatus.toUpperCase()}"?`,
+      () => {
+        item.status = novoStatus;
+        saveDatabase();
+        renderAvulsos();
+        renderFinanceiro();
+      }
+    );
+  }
+
+  function updateAvulsoField(id, field, value) {
+    if (!isAdmin()) return;
+    const item = db.avulsos.find(a => a.id === id);
+    if (item) {
+      item[field] = value.trim();
+      saveDatabase();
+      renderFinanceiro();
+    }
+  }
+
+  function removeAvulso(id) {
+    if (!isAdmin()) return;
+    db.avulsos = db.avulsos.filter(a => a.id !== id);
+    saveDatabase();
+    renderAvulsos();
+    renderFinanceiro();
+  }
+
+  function renderMembros() {
+    const tbody = document.getElementById('tbody-membros');
+    tbody.innerHTML = db.membros.map((m, idx) => `
+      <tr>
+        <td style="color: var(--text-muted);">${idx + 1}</td>
+        <td>
+          <span class="editable-field" contenteditable="${isAdmin()}" onblur="updateMembroNome('${m.id}', this.innerText)">${m.nome}</span>
+        </td>
+        <td class="admin-only">
+          <button class="btn-danger" onclick="removeMembro('${m.id}')">Excluir</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function addMembro() {
+    if (!isAdmin()) return;
+    const input = document.getElementById('novo-membro-nome');
+    const nome = input.value.trim();
+    if (!nome) return;
+
+    db.membros.push({
+      id: "m_" + Date.now(),
+      nome: nome
+    });
+    input.value = "";
+    saveDatabase();
+    renderAll();
+  }
+
+  function updateMembroNome(id, novoNome) {
+    if (!isAdmin()) return;
+    const limpo = novoNome.trim();
+    if (!limpo) return;
+    const item = db.membros.find(m => m.id === id);
+    if (item) {
+      item.nome = limpo;
+      saveDatabase();
+      renderMonthlyView();
+    }
+  }
+
+  function removeMembro(id) {
+    if (!isAdmin()) return;
+    if (confirm("Remover este membro?")) {
+      db.membros = db.membros.filter(m => m.id !== id);
+      delete db.mensalidades[id];
+      delete db.presencasMembros[id];
+      saveDatabase();
+      renderAll();
+    }
+  }
+
+  function renderAll() {
+    updateBannerInfo();
+    renderMonthlyView();
+    renderGoleirosView();
+    renderAvulsos();
+    renderFinanceiro();
+    renderMembros();
+    if (isAdmin()) {
+      renderAdmins();
+    }
+  }
+
+  initDatabase();
+  updateAuthUI();
+  renderAll();
+</script>
+
+</body>
+</html>
